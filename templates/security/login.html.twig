@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Вход | My Cinema{% endblock %}
+
+{% block body %}
+<div class="container mt-5"> {# Обернули в контейнер [2] #}
+    <div class="row justify-content-center">
+        <div class="col-md-4">
+            <div class="card bg-secondary text-white shadow border-0">
+                <div class="card-body p-4">
+                    <h2 class="card-title text-center mb-4 fw-bold text-danger">Войти</h2>
+
+                    {% if error ?? null %}
+                        <div class="alert alert-danger">
+                            {{ error.messageKey|trans(error.messageData, 'security') }}
+                        </div>
+                    {% endif %}
+
+                     {% for message in app.flashes('error') %}
+                        <div class="alert alert-danger shadow-sm">
+                            <i class="bi bi-exclamation-triangle-fill"></i> {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <form method="post" data-turbo="false">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email адрес</label>
+                            <input type="email" value="{{ last_username }}" name="_username" id="email" class="form-control" placeholder="name@example.com" required autofocus>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Пароль</label>
+                            <input type="password" name="_password" id="password" class="form-control" required>
+                        </div>
+
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-danger py-2 fw-bold">Войти</button>
+                        </div>
+                    </form>
+
+                    <hr class="bg-dark my-4">
+                    
+                    <div class="text-center">
+                        <p class="mb-0 small text-white-50">Нет аккаунта? <a href="{{ path('app_register') }}" class="text-info text-decoration-none fw-bold">Регистрация</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

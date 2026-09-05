@@ -1,0 +1,18 @@
+# see https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    secret: '%env(APP_SECRET)%'
+
+    # Note that the session will be started ONLY if you read or write from it.
+    session:
+        # Указываем время жизни сессии в секундах (например, 86400 — это ровно 1 день)
+        cookie_lifetime: 86400  # Время жизни "жетончика"-куки в браузере [1.1.2]
+        gc_maxlifetime: 86400   # Время жизни файла сессии на диске в докере [1.2.8]
+
+    #esi: true
+    #fragments: true
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

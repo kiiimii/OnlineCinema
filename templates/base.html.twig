@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>{% block title %}Online Cinema{% endblock title %}</title>
+        <link class="data-turbo-temporary" rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2290%22>🎬</text></svg>">
+        
+        {# Подключаем стили Bootstrap #}
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        
+        {# ПОДКЛЮЧАЕМ ИКОНКИ BOOTSTRAP #}
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        
+        {% block javascripts %}
+            {{ importmap('app') }}
+        {% endblock %}
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+        
+        {% block stylesheets %}{% endblock %}
+
+    </head>
+    {# Классы d-flex flex-column min-vh-100 заставляют подвал ВСЕГДА быть внизу страницы #}
+    <body class="bg-dark text-white d-flex flex-column min-vh-100"> 
+        
+        <!-- Шапка сайта (Navbar) -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-black mb-4 shadow">
+            <div class="container">
+                <!-- Бренд ведет на главную (Карусель) -->
+                <a class="navbar-brand fw-bold text-danger fs-3 me-4" href="{{ path('app_main') }}">MY CINEMA</a>
+                
+                <!-- Добавляем кнопку "Афиша" рядом с брендом -->
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link text-white fw-bold hover-danger transition ms-2" href="{{ path('app_afisha') }}">
+                                <i class="bi bi-film"></i> Афиша
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Правая часть (Личный кабинет/Вход) -->
+                <div class="d-flex align-items-center">
+                    {% if app.user %}
+                        <div class="dropdown">
+                            <a class="btn btn-outline-light dropdown-toggle border-0" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle"></i> {{ app.user.fullname }}
+                            </a>
+
+                            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ path('app_profile') }}">Личный кабинет</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="/logout">Выйти</a></li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="{{ path('app_login') }}" class="btn btn-link text-white text-decoration-none me-3">Войти</a>
+                        <a href="{{ path('app_register') }}" class="btn btn-danger px-4">Регистрация</a>
+                    {% endif %}
+                </div>
+            </div>
+        </nav>
+
+        <!-- ТЕПЕРЬ БЛОК ВЫВОДИТСЯ НАПРЯМУЮ, ДАВАЯ СВОБОДУ НАМЕТКЕ СЛАЙДЕРА [2] -->
+        {% block body %}{% endblock %}
+
+        <!-- ================= КРАСИВЫЙ ФУТЕР (ПОДВАЛ) ================= -->
+        <footer class="bg-black text-white-50 py-5 mt-auto border-top border-secondary">
+            <div class="container">
+                <div class="row g-4">
+                    <!-- Колонка 1: Описание проекта -->
+                    <div class="col-lg-4 col-md-6">
+                        <h5 class="text-danger fw-bold mb-3">MY CINEMA</h5>
+                        <p class="small mb-0 text-white-50">
+                            Современный онлайн-кинотеатр с возможностью интерактивного выбора мест в зале, автоматическим расчетом стоимости билетов и генерацией электронных PDF-пропусков на сеансы.
+                        </p>
+                    </div>
+
+                    <!-- Колонка 2: Авторы -->
+                    <div class="col-lg-4 col-md-6">
+                        <h5 class="text-white fw-bold mb-3"><i class="bi bi-code-slash"></i> Разработчики</h5>
+                        <p class="small mb-1">Выполнили студенты группы:</p>
+                        <p class="text-white mb-0 fw-bold">Кирнос Б.В.</p>
+                        <p class="text-white mb-0 fw-bold">Наталичев Е.В.</p>
+                        <span class="badge bg-danger mt-2">Курсовой проект © 2026</span>
+                    </div>
+
+                    <!-- Колонка 3: Навигация и Соцсети -->
+                    <div class="col-lg-4 col-md-12">
+                        <h5 class="text-white fw-bold mb-3"><i class="bi bi-link-45deg"></i> Контакты и ссылки</h5>
+                        
+                        <div class="d-flex gap-3 mb-3 fs-4">
+                            <a href="https://t.me/your_telegram_username" target="_blank" class="text-white-50 hover-danger transition" title="Telegram">
+                                <i class="bi bi-telegram"></i>
+                            </a>
+                            <a href="https://github.com/your_github_username" target="_blank" class="text-white-50 hover-danger transition" title="GitHub">
+                                <i class="bi bi-github"></i>
+                            </a>
+                            <a href="mailto:your-email@example.com" class="text-white-50 hover-danger transition" title="Email">
+                                <i class="bi bi-envelope-at-fill"></i>
+                            </a>
+                        </div>
+                        
+                        <ul class="list-unstyled small mb-0">
+                            <li><a href="{{ path('app_afisha') }}" class="text-white-50 text-decoration-none hover-danger transition">Афиша кинотеатра</a></li>
+                            {% if app.user %}
+                                <li><a href="{{ path('app_profile') }}" class="text-white-50 text-decoration-none hover-danger transition">Личный кабинет</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <style>
+            .hover-danger:hover {
+                color: #dc3545 !important;
+            }
+            .transition {
+                transition: all 0.2s ease-in-out;
+            }
+        </style>
+    </body>
+</html>

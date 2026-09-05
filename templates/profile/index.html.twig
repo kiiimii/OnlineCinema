@@ -1,0 +1,107 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Личный кабинет | My Cinema{% endblock %}
+
+{% block body %}
+{# Убрали data-turbo-temporary для правильной работы истории переходов #}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Левая колонка: Данные пользователя -->
+        <div class="col-md-4 mb-4">
+            <div class="card bg-secondary text-white p-3 text-center border-0 shadow">
+                <div class="mb-3">
+                    <img src="https://ui-avatars.com/api/?name={{ app.user.fullname|url_encode }}&background=dc3545&color=fff" class="rounded-circle shadow" width="100" alt="Avatar">
+                </div>
+                <h4 class="fw-bold">{{ app.user.fullname }}</h4>
+                <p class="text-info mb-1">{{ app.user.email }}</p>
+                <span class="badge bg-danger">Киноман</span>
+                <hr class="bg-dark">
+                <a href="{{ path('app_logout') }}" class="btn btn-outline-light btn-sm w-100">Выйти из аккаунта</a>
+            </div>
+        </div>
+
+        <!-- Правая колонка: Билеты -->
+        <div class="col-md-8">
+            <div class="card bg-secondary text-white p-4 border-0 shadow mb-4">
+                <h2 class="fw-bold mb-4">Мои Билеты</h2>
+
+                {# Раздел: ... Предстоящие сеансы #}
+                <h4 class="text-info fw-bold mb-3"><i class="bi bi-ticket-perforated"></i> Предстоящие сеансы</h4>
+                <div class="row row-cols-1 row-cols-md-2 g-3 mb-5">
+                    {% for ticket in activeTickets %}
+                        <div class="col">
+                            <div class="card bg-dark text-white border-secondary h-100 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="card-title text-danger fw-bold mb-0">{{ ticket.session.film.name }}</h5>
+                                        {# Выводим цену, которую автоматически посчитал триггер Postgres! #}
+                                        <span class="badge bg-danger fs-6">{{ ticket.price }}</span>
+                                    </div>
+                                    <p class="card-text small text-white-50 mb-1">
+                                        Зал №{{ ticket.session.hall.id }} ({{ ticket.session.hall.type }})
+                                    </p>
+                                    <p class="card-text small text-white-50 mb-3">
+                                        Ряд <strong>{{ ticket.place.row }}</strong>, Место <strong>{{ ticket.place.number }}</strong>
+                                    </p>
+                                    
+                                    {# Вставили кнопку СЮДА #}
+                                    <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary">
+                                        <span class="small text-info fw-bold">
+                                            {{ ticket.session.sessionDate|date('d.m.Y H:i') }}
+                                        </span>
+                                        
+                                        {# Кнопка скачивания PDF (data-turbo="false" обязателен!) #}
+                                        <a href="{{ path('app_order_pdf', {id: ticket.order.id}) }}" class="btn btn-outline-secondary btn-sm fw-bold" data-turbo="false">
+    <i class="bi bi-file-earmark-pdf"></i> Скачать билет
+</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="col-12">
+                            <p class="text-white-50 small">У вас пока нет активных билетов. <a href="{{ path('app_main') }}" class="text-danger">Выбрать фильм</a></p>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {# Раздел: Прошедшие сеансы (Архив) #}
+                <h4 class="text-white-50 fw-bold mb-3"><i class="bi bi-archive"></i> Прошедшие сеансы</h4>
+                <div class="row row-cols-1 row-cols-md-2 g-3 opacity-50"> {# Добавили opacity-50 для эффекта архива #}
+                    {% for ticket in pastTickets %}
+                        <div class="col">
+                            <div class="card bg-dark text-white border-secondary h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="card-title text-white-50 fw-bold mb-0">{{ ticket.session.film.name }}</h5>
+                                        <span class="badge bg-secondary">{{ ticket.price }}</span>
+                                    </div>
+                                    <p class="card-text small text-white-50 mb-3">
+                                        Зал №{{ ticket.session.hall.id }} ({{ ticket.session.hall.type }}) | 
+                                        Ряд {{ ticket.place.row }}, Место {{ ticket.place.number }}
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary">
+    <span class="small text-white-50">
+        {{ ticket.session.sessionDate|date('d.m.Y H:i') }}
+    </span>
+    
+    {# Кнопка скачивания PDF для архивных билетов (data-turbo="false" обязательно!) #}
+    <a href="{{ path('app_order_pdf', {id: ticket.order.id}) }}" class="btn btn-outline-secondary btn-sm fw-bold" data-turbo="false">
+    <i class="bi bi-file-earmark-pdf"></i> Скачать билет
+</a>
+</div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="col-12">
+                            <p class="text-white-50 small">История прошедших сеансов пуста.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

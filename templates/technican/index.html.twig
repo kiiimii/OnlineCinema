@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Панель техника | My Cinema{% endblock %}
+
+{% block body %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card bg-secondary text-white p-3 text-center border-0 shadow">
+                <div class="mb-3">
+                    <img src="https://ui-avatars.com/api/?name={{ technican.fullname|url_encode }}&background=17a2b8&color=fff" class="rounded-circle shadow" width="100" alt="Avatar">
+                </div>
+                <h4 class="fw-bold">{{ technican.fullname }}</h4>
+                <p class="text-info mb-1">{{ technican.email }}</p>
+                <p class="small text-white-50 mb-2">Контакты: {{ technican.contacts ?? 'Не указаны' }}</p>
+                <span class="badge bg-info text-dark">Технический специалист</span>
+                <hr class="bg-dark">
+                <a href="{{ path('app_logout') }}" class="btn btn-outline-light btn-sm w-100">Выйти из аккаунта</a>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card bg-secondary text-white p-4 border-0 shadow mb-4">
+                <h2 class="fw-bold mb-4"><i class="bi bi-tools text-info"></i> Панель обслуживания залов</h2>
+                
+                <p class="lead text-white-50">Добро пожаловать в панель технического мониторинга. Здесь вы можете контролировать исправность кинопроекторов, аудиосистем и готовность залов к сеансам.</p>
+                
+                <div class="row g-3 mt-4">
+                    <div class="col-md-6">
+                        <div class="card bg-dark text-white border-secondary p-3 h-100">
+                            <h5 class="text-info fw-bold mb-3"><i class="bi bi-display"></i> Обслуживаемые залы</h5>
+                            <ul class="list-unstyled mb-0 small">
+                                <li class="mb-2">Зал №1 (Standart) — <span class="badge bg-success">Исправен</span></li>
+                                <li class="mb-2">Зал №2 (IMAX) — <span class="badge bg-success">Исправен</span></li>
+                                <li class="mb-0">Зал №3 (VIP) — <span class="badge bg-warning text-dark">Проверка звука</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card bg-dark text-white border-secondary p-3 h-100">
+                            <h5 class="text-warning fw-bold mb-3"><i class="bi bi-exclamation-triangle"></i> Заявки на ремонт</h5>
+                            <p class="text-white-50 small mb-0">Активных заявок на ремонт проекционного или звукового оборудования нет.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: 'DejaVu Sans', sans-serif;
+            font-size: 11px;
+            color: #333;
+            line-height: 1.5;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #dc3545;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .title {
+            color: #dc3545;
+            font-size: 22px;
+            font-weight: bold;
+            margin: 0;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+        .date {
+            font-size: 10px;
+            color: #888;
+            margin-top: 8px;
+        }
+        .stats-table {
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        .stats-box {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .stats-val {
+            font-size: 18px;
+            font-weight: bold;
+            color: #28a745;
+            margin-top: 5px;
+        }
+        .section-title {
+            color: #333;
+            border-bottom: 1px solid #dc3545;
+            padding-bottom: 5px;
+            margin-top: 30px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .table th, .table td {
+            border: 1px solid #dee2e6;
+            padding: 8px 10px;
+            text-align: left;
+        }
+        .table th {
+            background-color: #343a40;
+            color: #fff;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .footer {
+            margin-top: 60px;
+            text-align: center;
+            font-size: 9px;
+            color: #999;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">MY CINEMA</div>
+        <div class="subtitle">Сводный отчет по продажам и статистике</div>
+        <div class="date">Дата формирования: {{ date|date('d.m.Y H:i') }}</div>
+    </div>
+
+    <table class="stats-table">
+        <tr>
+            <td style="width: 33%; padding-right: 8px;">
+                <div class="stats-box">
+                    <div style="color: #666; font-size: 9px; text-transform: uppercase;">Общая выручка</div>
+                    <div class="stats-val" style="color: #28a745;">{{ revenue|number_format(0, '.', ' ') }} ₽</div>
+                </div>
+            </td>
+            <td style="width: 33%; padding: 0 4px;">
+                <div class="stats-box">
+                    <div style="color: #666; font-size: 9px; text-transform: uppercase;">Продано билетов</div>
+                    <div class="stats-val" style="color: #007bff;">{{ ticketsCount }} шт.</div>
+                </div>
+            </td>
+            <td style="width: 33%; padding-left: 8px;">
+                <div class="stats-box">
+                    <div style="color: #666; font-size: 9px; text-transform: uppercase;">Активные клиенты</div>
+                    <div class="stats-val" style="color: #17a2b8;">{{ clientsCount }} чел.</div>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="section-title">Рейтинг кассовых фильмов (ТОР-10)</div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th style="width: 30px;" class="text-center">#</th>
+                <th>Название фильма</th>
+                <th>Жанр</th>
+                <th class="text-center" style="width: 100px;">Продано билетов</th>
+                <th class="text-right" style="width: 130px;">Сборы (Выручка)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for movie in topMovies %}
+                <tr>
+                    <td class="text-center"><strong>{{ loop.index }}</strong></td>
+                    <td style="font-weight: bold; color: #dc3545;">{{ movie.name }}</td>
+                    <td>{{ movie.genre }}</td>
+                    <td class="text-center">{{ movie.sold_tickets }} шт.</td>
+                    <td class="text-right" style="font-weight: bold; color: #28a745;">{{ movie.total_revenue|number_format(0, '.', ' ') }} ₽</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="text-center" style="color: #999;">В базе данных пока нет зафиксированных продаж.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        Курсовой проект — Авторы: Кирнос Б.В., Наталичев Е.В. © {{ date|date('Y') }}
+    </div>
+</body>
+</html>

@@ -1,0 +1,178 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Выбор мест | My Cinema{% endblock %}
+
+{% block body %}
+<div class="container text-center mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_main') }}" class="text-info text-decoration-none">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_afisha') }}" class="text-info text-decoration-none">Афиша</a></li>
+            <li class="breadcrumb-item active text-white" aria-current="page">Выбор мест</li>
+        </ol>
+    </nav>
+
+    <h1 class="fw-bold text-danger">{{ session.film.name }}</h1>
+    <p class="text-white-50">
+        Сеанс: <strong>{{ session.sessionDate|date('d.m.Y H:i') }}</strong> | 
+        Зал №{{ session.hall.id }} ({{ session.hall.type }})
+    </p>
+
+    <!-- Стилизованный ЭКРАН -->
+    <div class="row justify-content-center my-5">
+        <div class="col-md-8">
+            <div class="border-bottom border-4 border-info shadow-lg text-info pb-2 fs-5 fw-bold text-uppercase" style="border-radius: 50% / 0 0 100% 100%;">
+                ЭКРАН
+            </div>
+        </div>
+    </div>
+
+    <!-- Легенда -->
+    <div class="d-flex justify-content-center gap-4 mb-4 small text-uppercase fw-bold">
+        <div><span class="badge bg-secondary me-2" style="width: 15px; height: 15px; display: inline-block;"></span> Свободно</div>
+        <div><span class="badge bg-danger me-2" style="width: 15px; height: 15px; display: inline-block;"></span> Занято</div>
+        <div><span class="badge bg-success me-2" style="width: 15px; height: 15px; display: inline-block;"></span> Выбрано</div>
+    </div>
+
+    <!-- Сетка мест -->
+    <div class="d-inline-block bg-black p-4 rounded-3 shadow">
+        {% for rowNum, seats in grid %}
+            <div class="d-flex align-items-center justify-content-center mb-2">
+                <span class="text-white-50 fw-bold me-3" style="width: 60px; text-align: right;">Ряд {{ rowNum }}</span>
+                
+                <div class="d-flex gap-2">
+                    {% for seatInfo in seats %}
+                        {% set place = seatInfo.place %}
+                        {% if seatInfo.isOccupied %}
+                            <button class="btn btn-sm btn-danger fw-bold rounded-2 disabled" style="width: 38px; height: 38px;" title="Ряд {{ place.row }} Место {{ place.number }} (Занято)">
+                                {{ place.number }}
+                            </button>
+                        {% else %}
+                            <button class="btn btn-sm btn-secondary btn-seat fw-bold rounded-2" 
+                                    style="width: 38px; height: 38px;" 
+                                    data-place-id="{{ place.id }}"
+                                    title="Ряд {{ place.row }} Место {{ place.number }} (Свободно)"
+                                    onclick="toggleSeat(this)">
+                                {{ place.number }}
+                            </button>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <span class="text-white-50 fw-bold ms-3" style="width: 60px; text-align: left;">Ряд {{ rowNum }}</span>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Нижняя панель (теперь кнопка открывает модалку) -->
+    <div class="mt-5 mb-5">
+        <h4 id="selected-seats-info" class="text-white-50">Выберите места на схеме зала</h4>
+        <button id="book-button" 
+                class="btn btn-danger btn-lg px-5 mt-3 disabled" 
+                data-bs-toggle="modal" 
+                data-bs-target="#confirmModal">
+            Продолжить
+        </button>
+    </div>
+</div>
+
+<!-- ================= МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ================= -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered text-dark">
+        <div class="modal-content bg-secondary text-white border-0 shadow-lg">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title fw-bold text-danger" id="confirmModalLabel"><i class="bi bi-cart-check"></i> Подтверждение заказа</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-start">
+                <p class="mb-1 text-white-50 small text-uppercase">Фильм:</p>
+                <h4 class="fw-bold text-danger mb-3">{{ session.film.name }}</h4>
+
+                <p class="mb-1 text-white-50 small text-uppercase">Сеанс и зал:</p>
+                <p class="fw-bold mb-3">
+                    {{ session.sessionDate|date('d.m.Y H:i') }} <br>
+                    Зал №{{ session.hall.id }} <span class="badge bg-dark ms-1">{{ session.hall.type }}</span>
+                </p>
+
+                <p class="mb-1 text-white-50 small text-uppercase">Выбранные места:</p>
+                <p id="modal-seats-list" class="fw-bold text-success fs-5 mb-3"></p>
+
+                <hr class="bg-secondary">
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fs-5 fw-bold text-uppercase">Итого к оплате:</span>
+                    <span id="modal-total-price" class="fs-3 fw-bold text-warning">0 ₽</span>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Отмена</button>
+                
+                <form id="booking-form" data-turbo="false" method="post" action="{{ path('app_session_book', {id: session.id}) }}">
+                    <input type="hidden" name="place_ids" id="place-ids-input" value="">
+                    <button type="submit" class="btn btn-danger px-4 fw-bold">Подтвердить и купить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        let selectedSeats = [];
+
+        const basePrice = 300;
+        const hallType = "{{ session.hall.type }}";
+        let multiplier = 1;
+
+        if (hallType === 'IMAX') {
+            multiplier = 1.5;
+        } else if (hallType === 'VIP') {
+            multiplier = 2;
+        }
+
+        const seatPrice = basePrice * multiplier;
+
+        function toggleSeat(button) {
+            const placeId = button.getAttribute('data-place-id');
+            const title = button.getAttribute('title');
+
+            if (button.classList.contains('btn-secondary')) {
+                button.classList.remove('btn-secondary');
+                button.classList.add('btn-success');
+                selectedSeats.push({id: placeId, name: title.split(' (')[0]});
+            } else {
+                button.classList.remove('btn-success');
+                button.classList.add('btn-secondary');
+                selectedSeats = selectedSeats.filter(seat => seat.id !== placeId);
+            }
+
+            const infoText = document.getElementById('selected-seats-info');
+            const bookButton = document.getElementById('book-button');
+
+            if (selectedSeats.length > 0) {
+                const names = selectedSeats.map(seat => seat.name).join(', ');
+                infoText.innerHTML = `Выбрано: <strong class="text-success">${names}</strong>`;
+                bookButton.classList.remove('disabled');
+            } else {
+                infoText.innerHTML = 'Выберите места на схеме зала';
+                bookButton.classList.add('disabled');
+            }
+
+            const idsInput = document.getElementById('place-ids-input');
+            const modalSeatsList = document.getElementById('modal-seats-list');
+            const modalTotalPrice = document.getElementById('modal-total-price');
+
+            idsInput.value = selectedSeats.map(seat => seat.id).join(',');
+
+            if (selectedSeats.length > 0) {
+                modalSeatsList.innerText = selectedSeats.map(seat => seat.name).join(', ');
+                modalTotalPrice.innerText = (selectedSeats.length * seatPrice) + ' ₽';
+            } else {
+                modalSeatsList.innerText = '';
+                modalTotalPrice.innerText = '0 ₽';
+            }
+        }
+    </script>
+{% endblock %}

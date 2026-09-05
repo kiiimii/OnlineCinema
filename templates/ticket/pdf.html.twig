@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        /* Обнуляем системные поля листа А6 */
+        @page {
+            margin: 10px; 
+        }
+        body {
+            font-family: 'DejaVu Sans', sans-serif;
+            font-size: 10px;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #fff;
+        }
+        .ticket-page {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 5px; 
+        }
+        /* Принудительный перенос страниц в PDF */
+        .page-break {
+            page-break-after: always;
+        }
+        .ticket {
+            border: 2px dashed #dc3545; /* Красная перфорированная рамка */
+            padding: 12px;
+            border-radius: 8px;
+            background-color: #fff;
+            box-sizing: border-box;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #dc3545;
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+        }
+        .title {
+            color: #dc3545;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 0 0 2px 0;
+            letter-spacing: 2px;
+        }
+        .ticket-number {
+            font-size: 9px;
+            color: #666;
+            font-weight: bold;
+        }
+        .info-row {
+            margin-bottom: 6px;
+        }
+        .label {
+            color: #888;
+            font-size: 8px;
+            text-transform: uppercase;
+            margin-bottom: 1px;
+        }
+        .value {
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .grid-table {
+            width: 100%;
+            margin-top: 8px;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+            padding: 6px 0;
+        }
+        .qr-section {
+            text-align: center;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #ccc;
+        }
+        .price {
+            font-size: 14px;
+            color: #dc3545;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    {# Перебираем все билеты заказа и рендерим по одному на страницу #}
+    {% for ticket in tickets %}
+        <div class="ticket-page {% if not loop.last %}page-break{% endif %}">
+            <div class="ticket">
+                <div class="header">
+                    <div class="title">MY CINEMA</div>
+                    <div class="ticket-number">ЭЛЕКТРОННЫЙ БИЛЕТ №{{ ticket.id }} (Заказ №{{ order.id }})</div>
+                </div>
+
+                <div class="info-row">
+                    <div class="label">Фильм</div>
+                    <div class="value" style="color: #dc3545;">{{ ticket.session.film.name }}</div>
+                </div>
+
+                <div class="info-row">
+                    <div class="label">Дата и время сеанса</div>
+                    <div class="value">{{ ticket.session.sessionDate|date('d.m.Y H:i') }}</div>
+                </div>
+
+                <table class="grid-table">
+                    <tr>
+                        <td style="width: 33%;">
+                            <div class="label">Зал</div>
+                            <div class="value">{{ ticket.session.hall.id }} ({{ ticket.session.hall.type }})</div>
+                        </td>
+                        <td style="width: 33%; text-align: center;">
+                            <div class="label">Ряд</div>
+                            <div class="value" style="color: #dc3545;">{{ ticket.place.row }}</div>
+                        </td>
+                        <td style="width: 33%; text-align: right;">
+                            <div class="label">Место</div>
+                            <div class="value" style="color: #dc3545;">{{ ticket.place.number }}</div>
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="qr-section">
+                    <div class="label" style="margin-bottom: 5px;">Электронный контрольный код</div>
+                    
+                    {# Выводим картинку QR-кода, которую сгенерировал PHP #}
+                    <img src="{{ qrCodes[ticket.id] }}" style="width: 100px; height: 100px;" alt="QR Code">
+                    
+                    <div class="price">
+                        СТОЙМОСТЬ: {{ ticket.price }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</body>
+</html>

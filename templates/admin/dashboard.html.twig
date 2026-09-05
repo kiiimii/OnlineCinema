@@ -1,0 +1,104 @@
+{% extends '@EasyAdmin/layout.html.twig' %}
+
+{% block content_title %}
+    <div class="d-flex justify-content-between align-items-center w-100 mb-2">
+        <h1 class="fw-bold m-0"><i class="fa fa-chart-line text-danger"></i> Аналитика кинотеатра</h1>
+        
+        {# Кнопка скачивания отчета (data-turbo="false" обязателен!) #}
+        <a href="{{ path('admin_stats_pdf') }}" class="btn btn-danger fw-bold shadow-sm" data-turbo="false">
+            <i class="fa fa-file-pdf"></i> Скачать PDF-отчет
+        </a>
+    </div>
+{% endblock %}
+
+{% block main %}
+    <!-- КАРТОЧКИ СУММАРНЫХ ПОКАЗАТЕЛЕЙ -->
+    <div class="row g-4 mb-4">
+        <!-- Карточка 1: Выручка -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-success text-white p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-uppercase small mb-1 fw-bold text-white-50">Общая выручка</p>
+                        <h2 class="fw-bold mb-0">{{ revenue|number_format(0, '.', ' ') }} ₽</h2>
+                    </div>
+                    <i class="fa fa-wallet fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Карточка 2: Билеты -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-primary text-white p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-uppercase small mb-1 fw-bold text-white-50">Продано билетов</p>
+                        <h2 class="fw-bold mb-0">{{ ticketsCount }} шт.</h2>
+                    </div>
+                    <i class="fa fa-ticket-alt fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Карточка 3: Клиенты -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-info text-white p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-uppercase small mb-1 fw-bold text-white-50">Зарегистрированные клиенты</p>
+                        <h2 class="fw-bold mb-0">{{ clientsCount }} чел.</h2>
+                    </div>
+                    <i class="fa fa-users fs-1 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+
+         <div class="col-md-4">
+    <!-- Применили глубокий градиент индиго-фиолетового цвета -->
+    <div class="card border-0 shadow-sm text-white p-3 h-100" style="background: linear-gradient(135deg, #6610f2 0%, #8f50f2 100%);">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <p class="text-uppercase small mb-1 fw-bold text-white-50">Активные клиенты (30 дней)</p>
+                <h2 class="fw-bold mb-0">{{ activeClientsCount }} чел.</h2>
+            </div>
+            <!-- Заменили иконку на человека с галочкой активности (fa-user-check) -->
+            <i class="fa fa-user-check fs-1 opacity-50"></i>
+        </div>
+    </div>
+</div>
+    </div>
+
+    <!-- ТАБЛИЦА ЛИДЕРОВ ПРОКАТА -->
+    <div class="card border-0 shadow-sm p-4">
+        <h4 class="fw-bold mb-4 text-dark"><i class="fa fa-fire text-danger"></i> Топ-5 кассовых фильмов</h4>
+        
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 50px;">#</th>
+                        <th>Название фильма</th>
+                        <th>Жанр</th>
+                        <th class="text-center">Куплено билетов</th>
+                        <th class="text-end">Сборы (Выручка)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movie in topMovies %}
+                        <tr>
+                            <td><strong>{{ loop.index }}</strong></td>
+                            <td class="fw-bold text-danger">{{ movie.name }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ movie.genre }}</span></td>
+                            <td class="text-center fw-bold">{{ movie.sold_tickets }} шт.</td>
+                            <td class="text-end fw-bold text-success">{{ movie.total_revenue|number_format(0, '.', ' ') }} ₽</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">Продажи билетов пока отсутствуют.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

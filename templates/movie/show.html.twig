@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Купить билет на {{ movie.name }} | My Cinema{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <!-- Хлебные крошки для навигации -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_main') }}" class="text-info text-decoration-none">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_afisha') }}" class="text-info text-decoration-none">Афиша</a></li>
+            <li class="breadcrumb-item active text-white" aria-current="page">{{ movie.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row mt-4">
+        <!-- Левая колонка: Постер и Детали -->
+        <div class="col-md-4 mb-4">
+            <img src="{{ movie.posterUrl }}" class="img-fluid rounded shadow-lg mb-3 w-100" alt="{{ movie.name }}">
+            
+            <div class="card bg-secondary text-white border-0 p-3 shadow-sm">
+                <h5 class="fw-bold text-info mb-3">О релизе</h5>
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-2"><strong>Ограничение:</strong> <span class="badge bg-danger">{{ movie.restriction }}</span></li>
+                    <li class="mb-2"><strong>Длительность:</strong> {{ movie.duration }} мин.</li>
+                    <li class="mb-2"><strong>Дистрибьютор:</strong> {{ movie.companyName ?? 'Не указан' }}</li>
+                    <li class="mb-0"><strong>В прокате до:</strong> {{ movie.rentalPeriod|date('d.m.Y') }}</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Правая колонка: Название, Описание и СЕАНСЫ -->
+        <div class="col-md-8">
+            <h1 class="display-4 fw-bold text-danger mb-1">{{ movie.name }}</h1>
+            <p class="text-info fs-5 mb-4">{{ movie.genre }}</p>
+            
+            <hr class="bg-secondary">
+            
+            <h3 class="fw-bold mb-3">Описание</h3>
+            <p class="lead text-white-50" style="text-align: justify;">
+                {{ movie.description ?? 'Описание к этому фильму временно отсутствует.' }}
+            </p>
+
+            <hr class="bg-secondary my-4">
+
+            <!-- РАСПИСАНИЕ СЕАНСОВ -->
+            <h3 class="fw-bold mb-3"><i class="bi bi-calendar3"></i> Расписание сеансов</h3>
+            
+            <div class="card bg-secondary text-white p-4 border-0 shadow-sm">
+                <div class="row row-cols-2 row-cols-md-3 g-3">
+                    {% for session in movie.sessions %}
+                        <div class="col">
+                            <a href="{{ path('app_session_seats', {id: session.id}) }}" class="btn btn-dark border border-secondary text-start w-100 p-3 h-100 hover-shadow transition">
+                                <div class="text-danger fw-bold fs-4 mb-1">
+                                    {{ session.sessionDate|date('H:i') }}
+                                </div>
+                                <div class="small text-white-50">
+                                    {{ session.sessionDate|date('d.m') }} ({{ session.sessionDate|date('D')|trans }})
+                                </div>
+                                <div class="small text-info mt-2">
+                                    Зал {{ session.hall.id }} <span class="badge bg-danger ms-1">{{ session.hall.type }}</span>
+                                </div>
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="col-12">
+                            <p class="text-white-50 mb-0">К сожалению, на этот фильм пока нет активных сеансов.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <a href="{{ path('app_afisha') }}" class="btn btn-outline-light btn-lg px-4">Назад к афише</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-shadow:hover {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0.5rem 1rem rgba(220, 53, 69, 0.15) !important;
+        transform: translateY(-2px);
+    }
+    .transition {
+        transition: all 0.2s ease-in-out;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Проверка билета | My Cinema{% endblock %}
+
+{% block body %}
+{# Заменили mt-5 на my-5 (отступы и сверху, и снизу), добавили py-4 для центрирования на мобильных #}
+<div class="container my-5 py-4"> 
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4 text-center">
+            <div class="card bg-secondary text-white shadow border-0 p-4">
+                <div class="card-body">
+                    
+                    {% if success %}
+                        <!-- Зеленый экран Успеха -->
+                        <div class="mb-4">
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 80px;"></i>
+                        </div>
+                        <h2 class="fw-bold text-success mb-3">ПРОХОД РАЗРЕШЕН</h2>
+                    {% else %}
+                        <!-- Красный экран Ошибки -->
+                        <div class="mb-4">
+                            <i class="bi bi-x-circle-fill text-danger" style="font-size: 80px;"></i>
+                        </div>
+                        <h2 class="fw-bold text-danger mb-3">ДОСТУП ЗАПРЕЩЕН</h2>
+                    {% endif %}
+
+                    <div class="alert {% if success %}alert-success{% else %}alert-danger{% endif %} py-3 fs-5 mb-4">
+                        {{ message }}
+                    </div>
+
+                    {# Если билет найден и действителен — выводим инфо о сеансе #}
+                    {% if ticket %}
+                        <div class="text-start bg-dark p-3 rounded-3 border border-secondary small">
+                            <h5 class="text-danger fw-bold mb-1">{{ ticket.session.film.name }}</h5>
+                            <p class="mb-3 text-white-50">{{ ticket.session.sessionDate|date('d.m.Y H:i') }}</p>
+                            
+                            <hr class="bg-secondary">
+                            
+                            <table class="w-100 mb-0">
+                                <tr>
+                                    <td>Зал: <strong class="text-white">№{{ ticket.session.hall.id }} ({{ ticket.session.hall.type }})</strong></td>
+                                    <td>Ряд: <strong class="text-danger">{{ ticket.place.row }}</strong></td>
+                                    <td>Место: <strong class="text-danger">{{ ticket.place.number }}</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                    {% endif %}
+
+                    <div class="mt-4">
+                        <a href="{{ path('app_main') }}" class="btn btn-outline-light w-100 py-2">На главную</a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
