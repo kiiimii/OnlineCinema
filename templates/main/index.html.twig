@@ -3,295 +3,64 @@
 {% block title %}Главная | My Cinema{% endblock %}
 
 {% block body %}
-<div class="container mt-4">
-    <h1 class="text-danger fw-bold mb-4 fs-2"><i class="bi bi-fire animate-flicker"></i> Новинки в прокате</h1>
-</div>
+<main class="pb-5">
+    <section class="container pt-3 pt-md-4">
+        <div class="d-flex align-items-end justify-content-between gap-3 mb-4">
+            <div>
+                <div class="section-kicker mb-2"><i class="bi bi-stars"></i> Выбор зрителей</div>
+                <h1 class="fw-bold mb-0">Сейчас в кино</h1>
+            </div>
+            <a href="{{ path('app_afisha') }}" class="btn btn-outline-light d-none d-sm-inline-flex">Вся афиша <i class="bi bi-arrow-right ms-2"></i></a>
+        </div>
 
-{% if newMovies|length > 0 %}
-    <div id="movieCarousel" class="cinematic-carousel mb-5">
-
-        {# Слайды #}
-        <div class="cinema-track">
-            {% for movie in newMovies %}
-                <div class="cinema-slide" data-index="{{ loop.index0 }}">
-                    <div class="carousel-item-container">
-                        <div class="backdrop-blur" style="background-image: url('{{ movie.posterUrl }}');"></div>
-                        
-                        <div class="foreground-content d-flex align-items-center">
-                            <div class="row w-100 align-items-center h-100">
-                                <div class="col-md-4 text-center d-none d-md-block h-100 py-3">
-                                    <img src="{{ movie.posterUrl }}" class="premium-poster" alt="{{ movie.name }}">
-                                </div>
-                                <div class="col-md-8 text-start text-white">
-                                    <div class="d-flex flex-wrap gap-2 mb-3">
-                                        <span class="meta-tag text-danger border-danger border-opacity-50 fw-bold">{{ movie.restriction }}</span>
-                                        <span class="meta-tag"><i class="bi bi-clock"></i> {{ movie.duration }} мин.</span>
-                                        <span class="meta-tag text-info">{{ movie.genre }}</span>
+        {% if newMovies|length > 0 %}
+            <div id="movieCarousel" class="carousel slide carousel-fade cinema-carousel" data-cinema-carousel aria-label="Новинки кино">
+                <div class="carousel-indicators">
+                    {% for movie in newMovies %}
+                        <button type="button" data-bs-target="#movieCarousel" data-bs-slide-to="{{ loop.index0 }}" {% if loop.first %}class="active" aria-current="true"{% endif %} aria-label="Фильм {{ loop.index }}"></button>
+                    {% endfor %}
+                </div>
+                <div class="carousel-inner">
+                    {% for movie in newMovies %}
+                        <article class="carousel-item {% if loop.first %}active{% endif %}">
+                            <div class="cinema-carousel-backdrop" style="background-image: url('{{ movie.posterUrl }}');"></div>
+                            <div class="cinema-carousel-content d-flex align-items-center">
+                                <div class="row align-items-center w-100 g-4">
+                                    <div class="col-md-4 col-lg-3 d-none d-md-block text-center">
+                                        <img src="{{ movie.posterUrl }}" class="carousel-poster" alt="Постер: {{ movie.name }}">
                                     </div>
-                                    <h2 class="display-4 fw-bold mb-3 tracking-tight">{{ movie.name }}</h2>
-                                    <p class="text-white-50 mb-4 lead text-truncate-custom">
-                                        {{ movie.description ?? 'Захватывающий фильм приглашает вас в незабываемое кинематографическое путешествие на больших экранах нашего кинотеатра.' }}
-                                    </p>
-                                    <div>
-                                        <a href="{{ path('app_movie_show', {id: movie.id}) }}" class="btn btn-danger btn-lg px-5 py-3 fw-bold shadow-lg transition-btn">
-                                            <i class="bi bi-play-fill"></i> Подробнее
-                                        </a>
+                                    <div class="col-md-8 col-lg-7">
+                                        <div class="d-flex flex-wrap gap-2 mb-3">
+                                            <span class="meta-pill text-danger-emphasis bg-danger-subtle border-danger-subtle">{{ movie.restriction }}</span>
+                                            <span class="meta-pill"><i class="bi bi-clock"></i> {{ movie.duration }} мин.</span>
+                                            <span class="meta-pill"><i class="bi bi-film"></i> {{ movie.genre }}</span>
+                                        </div>
+                                        <h2 class="display-4 fw-bold mb-3">{{ movie.name }}</h2>
+                                        <p class="fs-5 text-white-50 mb-4">{{ movie.description ?? 'Выберите сеанс и забронируйте лучшие места в зале.' }}</p>
+                                        <a href="{{ path('app_movie_show', {id: movie.id}) }}" class="btn btn-danger btn-lg px-4">Подробнее <i class="bi bi-arrow-right ms-2"></i></a>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
+                        </article>
+                    {% endfor %}
                 </div>
-            {% endfor %}
+                <button class="carousel-control-prev" type="button" data-bs-target="#movieCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Предыдущий фильм</span></button>
+                <button class="carousel-control-next" type="button" data-bs-target="#movieCarousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Следующий фильм</span></button>
+            </div>
+        {% else %}
+            <div class="cinema-card p-5 text-center text-white-50">В прокате пока нет новинок.</div>
+        {% endif %}
+    </section>
+
+    <section class="container mt-5">
+        <div class="cinema-cta d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <div class="section-kicker mb-1">Планируйте вечер</div>
+                <h2 class="h3 fw-bold mb-1">Выберите сеанс и места</h2>
+                <p class="text-white-50 mb-0">Бронирование занимает меньше минуты.</p>
+            </div>
+            <a href="{{ path('app_afisha') }}" class="btn btn-outline-danger px-4 flex-shrink-0"><i class="bi bi-calendar3 me-2"></i>Афиша</a>
         </div>
-
-        {# Стрелки навигации #}
-        <button class="cinema-arrow cinema-arrow-prev" id="cinemaPrev">
-            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Previous</span>
-        </button>
-        <button class="cinema-arrow cinema-arrow-next" id="cinemaNext">
-            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Next</span>
-        </button>
-    </div>
-{% else %}
-    <div class="container">
-        <p class="text-white-50">В прокате пока нет новинок.</p>
-    </div>
-{% endif %}
-
-<div class="container">
-    <div class="text-center mt-5 mb-5 p-5 bg-black bg-opacity-25 rounded-4 border border-secondary shadow-lg">
-        <h2 class="fw-bold text-white mb-2">Каталог сеансов</h2>
-        <p class="text-white-50 mb-4">Выберите удобное время, зал и забронируйте лучшие места в зале прямо сейчас.</p>
-        <a href="{{ path('app_afisha') }}" class="btn btn-outline-danger btn-lg px-5 py-3 fw-bold border-2 transition-btn">
-            <i class="bi bi-calendar3"></i> Перейти к полной афише
-        </a>
-    </div>
-</div>
-
-<style>
-    /* Главный контейнер карусели */
-    .cinematic-carousel {
-        position: relative;
-        width: 100%;
-        overflow: hidden;
-    }
-
-    .cinema-track {
-        position: relative;
-        width: 100%;
-    }
-
-    .cinema-slide {
-        position: absolute;
-        top: 0;
-        width: 66%;
-        opacity: 0;
-        transform: scale(0.85);
-        left: 86%;
-        
-        display: none; /* Скрываем по умолчанию, чтобы они не уплывали вправо [2] */
-        pointer-events: none;
-    }
-
-    /* Активный слайд по центру (со свойствами плавного перехода) */
-    .cinema-slide.is-active {
-        display: block !important; /* Показываем [2] */
-        position: relative;
-        left: 17%;
-        opacity: 1;
-        transform: scale(1);
-        pointer-events: auto;
-        z-index: 3;
-        
-        transition: left 0.6s cubic-bezier(0.25, 1, 0.5, 1),
-                    opacity 0.6s ease-in-out,
-                    transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
-    }
-
-    /* Следующий — выглядывает справа */
-    .cinema-slide.is-next {
-        display: block !important; /* Показываем [2] */
-        position: absolute;
-        left: 86%;
-        opacity: 0.25;
-        transform: scale(0.85);
-        z-index: 2;
-        
-        transition: left 0.6s cubic-bezier(0.25, 1, 0.5, 1),
-                    opacity 0.6s ease-in-out,
-                    transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
-    }
-
-    /* Предыдущий — выглядывает слева */
-    .cinema-slide.is-prev {
-        display: block !important; /* Показываем [2] */
-        position: absolute;
-        left: -52%;
-        opacity: 0.25;
-        transform: scale(0.85);
-        z-index: 2;
-        
-        transition: left 0.6s cubic-bezier(0.25, 1, 0.5, 1),
-                    opacity 0.6s ease-in-out,
-                    transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
-    }
-
-    /* Контейнер карточки */
-    .carousel-item-container {
-        position: relative;
-        height: 520px;
-        overflow: hidden;
-        border-radius: 20px;
-        box-shadow: 0 25px 55px rgba(0, 0, 0, 0.7);
-        border: none !important; /* Убрали все рамки */
-    }
-
-    /* Размытый фон (плавно угасает на месте) */
-    .backdrop-blur {
-        position: absolute;
-        top: -10%; left: -10%;
-        width: 120%; height: 120%;
-        background-size: cover;
-        background-position: center;
-        filter: blur(40px) brightness(22%);
-        z-index: 1;
-        transform: scale(1.05);
-        
-        /* По умолчанию фон мгновенно гаснет у неактивных слайдов */
-        opacity: 0;
-        transition: none;
-    }
-
-    /* Плавное проявление с задержкой, чтобы фон не «летел» во время движения */
-    .cinema-slide.is-active .backdrop-blur {
-        opacity: 1;
-        transition: opacity 0.5s ease-in-out;
-        transition-delay: 0.5s; /* Проявляется только когда слайд приехал в центр */
-    }
-
-    .foreground-content {
-        position: relative;
-        z-index: 2;
-        height: 100%;
-        padding: 40px 80px;
-    }
-
-    .premium-poster {
-        height: 100%;
-        max-height: 440px;
-        aspect-ratio: 2/3;
-        object-fit: cover;
-        border-radius: 12px;
-        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8);
-        transition: transform 0.5s ease;
-    }
-
-    .cinema-slide.is-active:hover .premium-poster {
-        transform: scale(1.03) translateY(-4px);
-    }
-
-    .meta-tag {
-        background: rgba(255, 255, 255, 0.08);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        padding: 6px 14px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.5px;
-    }
-
-    /* Навигационные стрелки */
-    .cinema-arrow {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        z-index: 15;
-        width: 12%;
-        height: 100%;
-        background: none;
-        border: none;
-        opacity: 0.6;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .cinema-arrow:hover { opacity: 1; }
-    .cinema-arrow-prev { left: 0; }
-    .cinema-arrow-next { right: 0; }
-
-    .transition-btn {
-        transition: all 0.2s ease-in-out;
-    }
-    .transition-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(220, 53, 69, 0.3) !important;
-    }
-
-    .text-truncate-custom {
-        display: -webkit-box;
-        -webkit-line-clamp: 4;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        line-height: 1.6;
-    }
-
-    .tracking-tight { letter-spacing: -1px; }
-</style>
-{% endblock %}
-
-{% block javascripts %}
-    {{ parent() }}
-    <script>
-        document.addEventListener('turbo:load', function () {
-            const carousel = document.getElementById('movieCarousel');
-            if (!carousel) return;
-
-            const slides = Array.from(carousel.querySelectorAll('.cinema-slide'));
-            const total  = slides.length;
-            let current  = 0;
-            let autoplayTimer = null;
-
-            function goTo(index) {
-                current = (index + total) % total;
-
-                slides.forEach(s => s.classList.remove('is-active', 'is-next', 'is-prev'));
-
-                const nextIndex = (current + 1) % total;
-                const prevIndex = (current - 1 + total) % total;
-
-                slides[current].classList.add('is-active');
-                slides[nextIndex].classList.add('is-next');
-                slides[prevIndex].classList.add('is-prev');
-            }
-
-            function startAutoplay() {
-                stopAutoplay();
-                autoplayTimer = setInterval(() => goTo(current + 1), 6000);
-            }
-
-            function stopAutoplay() {
-                if (autoplayTimer) clearInterval(autoplayTimer);
-            }
-
-            goTo(0);
-            startAutoplay();
-
-            document.getElementById('cinemaPrev').addEventListener('click', function () {
-                goTo(current - 1);
-                startAutoplay();
-            });
-
-            document.getElementById('cinemaNext').addEventListener('click', function () {
-                goTo(current + 1);
-                startAutoplay();
-            });
-        });
-    </script>
+    </section>
+</main>
 {% endblock %}

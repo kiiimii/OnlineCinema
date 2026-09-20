@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Administrator; // <-- Импортируем сущность Администратора
+use App\Entity\Client;
 use App\Repository\TicketRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,6 +22,10 @@ class ProfileController extends AbstractController
 
         if ($user instanceof Administrator) {
             return $this->redirectToRoute('admin');
+        }
+
+        if (!$user instanceof Client) {
+            throw $this->createAccessDeniedException('Личный кабинет доступен только клиентам кинотеатра.');
         }
 
         $tickets = $ticketRepository->findTicketsByClient($user);

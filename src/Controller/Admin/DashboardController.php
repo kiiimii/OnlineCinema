@@ -6,6 +6,7 @@ namespace App\Controller\Admin;
 
 use App\Controller\Admin\FilmCrudController;
 use App\Controller\Admin\MovieSessionCrudController;
+use App\Controller\Admin\MaintenanceTaskCrudController;
 use Doctrine\ORM\EntityManagerInterface;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -160,5 +161,6 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::section('Управление кинотеатром');
         yield MenuItem::linkTo(FilmCrudController::class, 'Фильмы', 'fas fa-film');
         yield MenuItem::linkTo(MovieSessionCrudController::class, 'Сеансы', 'fas fa-calendar');
+        yield MenuItem::linkTo(MaintenanceTaskCrudController::class, 'Задачи техникам', 'fas fa-screwdriver-wrench');
     }
 }

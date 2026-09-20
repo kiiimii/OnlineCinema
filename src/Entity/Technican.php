@@ -38,6 +38,11 @@ class Technican implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->fullname;
     }
 
+    public function __toString(): string
+    {
+        return (string) $this->fullname;
+    }
+
     public function setFullname(string $fullname): self
     {
         $this->fullname = $fullname;

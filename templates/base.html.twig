@@ -23,12 +23,14 @@
     <body class="bg-dark text-white d-flex flex-column min-vh-100"> 
         
         <!-- Шапка сайта (Navbar) -->
-        <nav class="navbar navbar-expand-lg navbar-dark bg-black mb-4 shadow">
+        <nav class="navbar navbar-expand-lg navbar-dark site-navbar mb-4 sticky-top">
             <div class="container">
                 <!-- Бренд ведет на главную (Карусель) -->
                 <a class="navbar-brand fw-bold text-danger fs-3 me-4" href="{{ path('app_main') }}">MY CINEMA</a>
                 
-                <!-- Добавляем кнопку "Афиша" рядом с брендом -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Открыть меню">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
                 <div class="collapse navbar-collapse" id="navbarNav">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
@@ -48,7 +50,11 @@
                             </a>
 
                             <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
-                                <li><a class="dropdown-item" href="{{ path('app_profile') }}">Личный кабинет</a></li>
+                                {% if is_granted('ROLE_TECHNICAN') %}
+                                    <li><a class="dropdown-item" href="{{ path('app_technican_dashboard') }}">Мои задачи</a></li>
+                                {% else %}
+                                    <li><a class="dropdown-item" href="{{ path('app_profile') }}">Личный кабинет</a></li>
+                                {% endif %}
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item text-danger" href="/logout">Выйти</a></li>
                             </ul>
@@ -65,7 +71,7 @@
         {% block body %}{% endblock %}
 
         <!-- ================= КРАСИВЫЙ ФУТЕР (ПОДВАЛ) ================= -->
-        <footer class="bg-black text-white-50 py-5 mt-auto border-top border-secondary">
+        <footer class="site-footer text-white-50 py-5 mt-auto border-top">
             <div class="container">
                 <div class="row g-4">
                     <!-- Колонка 1: Описание проекта -->
@@ -103,7 +109,9 @@
                         
                         <ul class="list-unstyled small mb-0">
                             <li><a href="{{ path('app_afisha') }}" class="text-white-50 text-decoration-none hover-danger transition">Афиша кинотеатра</a></li>
-                            {% if app.user %}
+                            {% if app.user and is_granted('ROLE_TECHNICAN') %}
+                                <li><a href="{{ path('app_technican_dashboard') }}" class="text-white-50 text-decoration-none hover-danger transition">Мои задачи</a></li>
+                            {% elseif app.user %}
                                 <li><a href="{{ path('app_profile') }}" class="text-white-50 text-decoration-none hover-danger transition">Личный кабинет</a></li>
                             {% endif %}
                         </ul>
@@ -112,13 +120,5 @@
             </div>
         </footer>
 
-        <style>
-            .hover-danger:hover {
-                color: #dc3545 !important;
-            }
-            .transition {
-                transition: all 0.2s ease-in-out;
-            }
-        </style>
     </body>
 </html>

@@ -7,4 +7,22 @@ import './stimulus_bootstrap.js';
  */
 import './styles/app.css';
 
-console.log('This log comes from assets/app.js - welcome to AssetMapper! 🎉');
+document.addEventListener('turbo:load', () => {
+    document.querySelectorAll('[data-cinema-carousel]').forEach((element) => {
+        if (window.bootstrap) {
+            window.bootstrap.Carousel.getOrCreateInstance(element, {
+                interval: 6500,
+                pause: 'hover',
+                ride: 'carousel',
+                touch: true,
+                wrap: true,
+            });
+        }
+    });
+});
+
+document.addEventListener('turbo:before-cache', () => {
+    document.querySelectorAll('[data-cinema-carousel]').forEach((element) => {
+        window.bootstrap?.Carousel.getInstance(element)?.dispose();
+    });
+});

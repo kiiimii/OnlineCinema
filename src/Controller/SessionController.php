@@ -3,13 +3,12 @@
 namespace App\Controller;
 
 use App\Entity\MovieSession;
+use App\Entity\Client;
 use App\Repository\PlaceRepository;
 use App\Repository\TicketRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use App\Entity\Orders;
-use App\Entity\Ticket;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -60,13 +59,17 @@ class SessionController extends AbstractController
     MovieSession $session,
     Request $request,
     PlaceRepository $placeRepository,
-    EntityManagerInterface $entityManager,
-    TicketRepository $ticketRepository
+    EntityManagerInterface $entityManager
 ): Response {
     $client = $this->getUser();
     if (!$client) {
-        $this->addFlash('error', 'Для покупки билетов необходимо войти в аккаунт!');
+        $this->addFlash('error', 'Для покупки билетов необходимо войти в клиентский аккаунт.');
         return $this->redirectToRoute('app_login');
+    }
+
+    if (!$client instanceof Client) {
+        $this->addFlash('error', 'Покупка билетов доступна только клиентским аккаунтам.');
+        return $this->redirectToRoute('app_session_seats', ['id' => $session->getId()]);
     }
 
     $placeIdsString = $request->request->get('place_ids');
@@ -75,44 +78,42 @@ class SessionController extends AbstractController
         return $this->redirectToRoute('app_session_seats', ['id' => $session->getId()]);
     }
 
-    $placeIds = explode(',', $placeIdsString);
+    $requestedPlaceIds = explode(',', $placeIdsString);
 
-    $order = new Orders();
-    $order->setClient($client);
-    $order->setDate(new \DateTime());
-    $entityManager->persist($order);
-
-    foreach ($placeIds as $placeId) {
+    $placeIds = [];
+    foreach ($requestedPlaceIds as $placeId) {
         $place = $placeRepository->find((int)$placeId);
         if (!$place) {
             continue;
         }
 
-        $existingTicket = $ticketRepository->findOneBy([
-            'session' => $session,
-            'place' => $place,
-            'status' => ['booked', 'paid', 'checked_in']
-        ]);
-
-         if ($existingTicket) {
-            $this->addFlash('error', sprintf('Место №%d в ряду %d уже было куплено другим пользователем! Пожалуйста, выберите другие места.', $place->getNumber(), $place->getRow()));
-            return $this->redirectToRoute('app_session_seats', ['id' => $session->getId()]);
-        }
-
-        $ticket = new Ticket();
-        $ticket->setSession($session);
-        $ticket->setPlace($place);
-        $ticket->setStatus('booked');
-        $ticket->setQrcode(bin2hex(random_bytes(10)));
-        $ticket->setSession($session);
-        $ticket->setPlace($place);
-        
-        $ticket->setOrder($order); 
-
-        $entityManager->persist($ticket);
+        $placeIds[] = $place->getId();
     }
 
-    $entityManager->flush();
+    if (!$placeIds) {
+        $this->addFlash('error', 'Выбранные места не найдены. Обновите схему зала и попробуйте снова.');
+        return $this->redirectToRoute('app_session_seats', ['id' => $session->getId()]);
+    }
+
+    $qrcodes = array_map(
+        static fn (): string => bin2hex(random_bytes(10)),
+        $placeIds
+    );
+
+    try {
+        $entityManager->getConnection()->executeStatement(
+            'CALL public.buy_cinema_ticket(?, ?, CAST(? AS integer[]), CAST(? AS text[]))',
+            [
+                $client->getId(),
+                $session->getId(),
+                '{' . implode(',', $placeIds) . '}',
+                '{' . implode(',', $qrcodes) . '}',
+            ]
+        );
+    } catch (\Throwable) {
+        $this->addFlash('error', 'Не удалось забронировать места: одно из них уже занято. Обновите схему зала и попробуйте снова.');
+        return $this->redirectToRoute('app_session_seats', ['id' => $session->getId()]);
+    }
 
     $this->addFlash('success', 'Билеты успешно забронированы! Проверьте их в Личном Кабинете.');
     return $this->redirectToRoute('app_profile');

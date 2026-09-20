@@ -1,51 +1,56 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Панель техника | My Cinema{% endblock %}
+{% block title %}Задачи техника | My Cinema{% endblock %}
 
 {% block body %}
-<div class="container my-5">
-    <div class="row">
-        <div class="col-md-4 mb-4">
-            <div class="card bg-secondary text-white p-3 text-center border-0 shadow">
-                <div class="mb-3">
-                    <img src="https://ui-avatars.com/api/?name={{ technican.fullname|url_encode }}&background=17a2b8&color=fff" class="rounded-circle shadow" width="100" alt="Avatar">
-                </div>
-                <h4 class="fw-bold">{{ technican.fullname }}</h4>
-                <p class="text-info mb-1">{{ technican.email }}</p>
-                <p class="small text-white-50 mb-2">Контакты: {{ technican.contacts ?? 'Не указаны' }}</p>
-                <span class="badge bg-info text-dark">Технический специалист</span>
-                <hr class="bg-dark">
-                <a href="{{ path('app_logout') }}" class="btn btn-outline-light btn-sm w-100">Выйти из аккаунта</a>
-            </div>
+<main class="container my-4 my-lg-5 tech-page">
+    <header class="tech-header">
+        <div>
+            <p class="tech-eyebrow mb-2">Техническая служба</p>
+            <h1 class="h2 fw-bold mb-1">Рабочие задачи</h1>
+            <p class="text-white-50 mb-0">{{ technican.fullname }} · {{ technican.contacts ?? 'контакты не указаны' }}</p>
         </div>
+        <a href="{{ path('app_logout') }}" class="btn btn-sm btn-outline-secondary">Выйти</a>
+    </header>
 
-        <div class="col-md-8">
-            <div class="card bg-secondary text-white p-4 border-0 shadow mb-4">
-                <h2 class="fw-bold mb-4"><i class="bi bi-tools text-info"></i> Панель обслуживания залов</h2>
-                
-                <p class="lead text-white-50">Добро пожаловать в панель технического мониторинга. Здесь вы можете контролировать исправность кинопроекторов, аудиосистем и готовность залов к сеансам.</p>
-                
-                <div class="row g-3 mt-4">
-                    <div class="col-md-6">
-                        <div class="card bg-dark text-white border-secondary p-3 h-100">
-                            <h5 class="text-info fw-bold mb-3"><i class="bi bi-display"></i> Обслуживаемые залы</h5>
-                            <ul class="list-unstyled mb-0 small">
-                                <li class="mb-2">Зал №1 (Standart) — <span class="badge bg-success">Исправен</span></li>
-                                <li class="mb-2">Зал №2 (IMAX) — <span class="badge bg-success">Исправен</span></li>
-                                <li class="mb-0">Зал №3 (VIP) — <span class="badge bg-warning text-dark">Проверка звука</span></li>
-                            </ul>
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <div class="card bg-dark text-white border-secondary p-3 h-100">
-                            <h5 class="text-warning fw-bold mb-3"><i class="bi bi-exclamation-triangle"></i> Заявки на ремонт</h5>
-                            <p class="text-white-50 small mb-0">Активных заявок на ремонт проекционного или звукового оборудования нет.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="tech-summary my-4">
+        <span><strong>{{ tasks|length }}</strong> задач назначено</span>
+        <span><i class="bi bi-info-circle me-1"></i>Отмечайте результат после выполнения</span>
     </div>
-</div>
+
+    {% if tasks %}
+        <div class="table-responsive tech-task-list">
+            <table class="table table-dark align-middle mb-0">
+                <thead>
+                    <tr><th>Задача</th><th>Зал</th><th>Срок</th><th>Статус</th><th class="text-end">Действие</th></tr>
+                </thead>
+                <tbody>
+                {% for task in tasks %}
+                    {% set status = {'new': 'Новая', 'assigned': 'Назначена', 'in_progress': 'В работе', 'waiting_parts': 'Ожидает детали', 'done': 'Выполнена', 'cancelled': 'Отменена'}[task.status] ?? task.status %}
+                    <tr>
+                        <td class="tech-task-title"><strong>{{ task.title }}</strong><span>{{ task.description ?? 'Описание не добавлено.' }}</span><small>{{ {'inspection': 'Проверка', 'repair': 'Ремонт', 'setup': 'Настройка', 'maintenance': 'Профилактика'}[task.type] ?? task.type }} · {{ {'low': 'низкий', 'normal': 'обычный', 'high': 'высокий', 'critical': 'критический'}[task.priority] ?? task.priority }} приоритет</small></td>
+                        <td>{{ task.hall ? 'Зал №' ~ task.hall.id ~ ' · ' ~ task.hall.type : '—' }}</td>
+                        <td>{{ task.dueAt ? task.dueAt|date('d.m H:i') : '—' }}</td>
+                        <td><span class="tech-status tech-status-{{ task.status }}">{{ status }}</span></td>
+                        <td class="text-end">
+                            {% if task.status in ['new', 'assigned'] %}
+                                <form method="post" action="{{ path('app_technican_task_start', {id: task.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('task_' ~ task.id) }}"><button class="btn btn-sm btn-outline-light">В работу</button></form>
+                            {% elseif task.status == 'in_progress' %}
+                                <button class="btn btn-sm btn-success" type="button" data-bs-toggle="collapse" data-bs-target="#task-report-{{ task.id }}">Завершить</button>
+                            {% elseif task.status == 'done' %}
+                                <span class="text-success"><i class="bi bi-check2"></i></span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% if task.status == 'in_progress' %}
+                        <tr class="tech-report-row"><td colspan="5"><form method="post" action="{{ path('app_technican_task_complete', {id: task.id}) }}" id="task-report-{{ task.id }}" class="collapse"><input type="hidden" name="_token" value="{{ csrf_token('task_' ~ task.id) }}"><label for="note-{{ task.id }}" class="form-label small text-white-50">Что было сделано</label><div class="d-flex gap-2"><input id="note-{{ task.id }}" name="completion_note" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Краткий отчёт"><button class="btn btn-sm btn-success flex-shrink-0">Сохранить</button></div></form></td></tr>
+                    {% endif %}
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="tech-empty"><i class="bi bi-check2-circle"></i><p class="mb-0">Задач пока нет.</p></div>
+    {% endif %}
+</main>
 {% endblock %}
