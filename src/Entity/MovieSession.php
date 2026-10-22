@@ -27,6 +27,10 @@ class MovieSession
     #[ORM\JoinColumn(name: 'hall_number', referencedColumnName: 'hall_number', nullable: true)]
     private ?Hall $hall = null;
 
+    #[ORM\ManyToOne(targetEntity: Administrator::class)]
+    #[ORM\JoinColumn(name: 'administrator_id', referencedColumnName: 'administrator_id', nullable: true, onDelete: 'SET NULL')]
+    private ?Administrator $administrator = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -62,6 +66,17 @@ class MovieSession
     public function setHall(?Hall $hall): self
     {
         $this->hall = $hall;
+        return $this;
+    }
+
+    public function getAdministrator(): ?Administrator
+    {
+        return $this->administrator;
+    }
+
+    public function setAdministrator(?Administrator $administrator): self
+    {
+        $this->administrator = $administrator;
         return $this;
     }
 }
