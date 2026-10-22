@@ -4,11 +4,14 @@ namespace App\Entity;
 
 use App\Repository\TechnicanRepository; 
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: TechnicanRepository::class)]
 #[ORM\Table(name: 'technican')]
+#[UniqueEntity(fields: ['email'], message: 'Этот email уже используется техником.')]
 class Technican implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -17,16 +20,24 @@ class Technican implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(name: 'technican_fullname', type: 'string', length: 30)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 30)]
     private ?string $fullname = null;
 
     #[ORM\Column(name: 'technican_contacts', type: 'string', length: 20, nullable: true)]
+    #[Assert\Length(max: 20)]
     private ?string $contacts = null;
 
     #[ORM\Column(name: 'technican_email', type: 'string', length: 30, unique: true)]
+    #[Assert\NotBlank]
+    #[Assert\Email]
+    #[Assert\Length(max: 30)]
     private ?string $email = null;
 
     #[ORM\Column(name: 'technican_password', type: 'string', length: 250)]
     private ?string $password = null;
+
+    private ?string $plainPassword = null;
 
     public function getId(): ?int
     {
@@ -82,6 +93,17 @@ class Technican implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function getPlainPassword(): ?string
+    {
+        return $this->plainPassword;
+    }
+
+    public function setPlainPassword(?string $plainPassword): self
+    {
+        $this->plainPassword = $plainPassword;
+        return $this;
+    }
+
     public function getUserIdentifier(): string
     {
         return (string) $this->email;
@@ -94,5 +116,6 @@ class Technican implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function eraseCredentials(): void
     {
+        $this->plainPassword = null;
     }
 }

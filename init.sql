@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict hsxI3fyiuOMI03I4vco7UrfKfjgoOgPErUdgpfs3uDU9H5czIDcXMa9U9T6VmbX
+\restrict KidoVyXhe6ZIROQ1d77ocHggHeisjffDectxFn55JCrJb5BngArgWcADPAjn8i6
 
 -- Dumped from database version 17.10
 -- Dumped by pg_dump version 17.10
@@ -168,41 +168,6 @@ CREATE TABLE public.bill (
 ALTER TABLE public.bill OWNER TO app;
 
 --
--- Name: cashier; Type: TABLE; Schema: public; Owner: app
---
-
-CREATE TABLE public.cashier (
-    cashier_fullname character varying(30) NOT NULL,
-    cashier_contacts character varying(20),
-    cashier_id integer NOT NULL
-);
-
-
-ALTER TABLE public.cashier OWNER TO app;
-
---
--- Name: cashier_cashier_id_seq; Type: SEQUENCE; Schema: public; Owner: app
---
-
-CREATE SEQUENCE public.cashier_cashier_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
-ALTER SEQUENCE public.cashier_cashier_id_seq OWNER TO app;
-
---
--- Name: cashier_cashier_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: app
---
-
-ALTER SEQUENCE public.cashier_cashier_id_seq OWNED BY public.cashier.cashier_id;
-
-
---
 -- Name: client; Type: TABLE; Schema: public; Owner: app
 --
 
@@ -296,7 +261,6 @@ ALTER TABLE public.filmdistributor OWNER TO app;
 
 CREATE TABLE public.hall (
     hall_number integer NOT NULL,
-    technican_id integer,
     hall_type character varying(15) NOT NULL,
     hall_capacity integer NOT NULL,
     hall_status character varying(10) NOT NULL
@@ -494,7 +458,6 @@ ALTER SEQUENCE public.technican_technican_id_seq OWNED BY public.technican.techn
 CREATE TABLE public.ticket (
     ticket_id integer NOT NULL,
     order_id integer,
-    cashier_id integer,
     session_id integer NOT NULL,
     place_id integer,
     ticket_status character varying(10) NOT NULL,
@@ -532,13 +495,6 @@ ALTER SEQUENCE public.ticket_ticket_id_seq OWNED BY public.ticket.ticket_id;
 --
 
 ALTER TABLE ONLY public.administrator ALTER COLUMN administrator_id SET DEFAULT nextval('public.administrator_administrator_id_seq'::regclass);
-
-
---
--- Name: cashier cashier_id; Type: DEFAULT; Schema: public; Owner: app
---
-
-ALTER TABLE ONLY public.cashier ALTER COLUMN cashier_id SET DEFAULT nextval('public.cashier_cashier_id_seq'::regclass);
 
 
 --
@@ -612,39 +568,6 @@ COPY public.bill (bill_number, order_id, bill_issue_date, bill_status) FROM stdi
 4	5	2024-10-12	Paid
 5	6	2024-10-13	Cancelled
 3	4	2024-10-08	Paiding
-\.
-
-
---
--- Data for Name: cashier; Type: TABLE DATA; Schema: public; Owner: app
---
-
-COPY public.cashier (cashier_fullname, cashier_contacts, cashier_id) FROM stdin;
-Иванов Иван Иванович	89001112233	27
-Петров Петр Петрович	89012223344	28
-Сидоров Сидор Сидорович	89023334455	29
-Смирнова Анна Сергеевна	89034445566	30
-Кузнецов Алексей Юрьевич	89045556677	31
-Попов Дмитрий Олегович	89056667788	32
-Соколова Елена Игоревна	89067778899	33
-Лебедев Максим Львович	89078889900	34
-Козлова Ольга Владимировна	89089990011	35
-Новиков Андрей Викторович	89090001122	36
-Морозова Мария Павловна	89101234567	37
-Волков Сергей Николаевич	89112345678	38
-Алексеева Яна Ильинична	89123456789	39
-Семенов Артем Валерьевич	89134567890	40
-Егорова Нина Романовна	89145678901	41
-Павлов Кирилл Андреевич	89156789012	42
-Богданова Юлия Евгеньевна	89167890123	43
-Воробьев Никита Антонович	89178901234	44
-Федорова Зоя Тимуровна	89189012345	45
-Михайлов Роман Глебович	89190123456	46
-Беляева Ирина Денисовна	89201112244	47
-Тарасов Влад Егорович	89212223355	48
-Григорьева Дарья Вадимовна	89223334466	49
-Комаров Павел Станиславович	89234445577	50
-Орлова Ксения Леонидовна	89245556688	51
 \.
 
 
@@ -726,12 +649,12 @@ Mosfilm
 -- Data for Name: hall; Type: TABLE DATA; Schema: public; Owner: app
 --
 
-COPY public.hall (hall_number, technican_id, hall_type, hall_capacity, hall_status) FROM stdin;
-1	2	Standart	120	Open
-2	3	IMAX	250	Busy
-3	4	VIP	30	Cleaning
-4	5	Standart	100	Open
-5	6	VIP	25	Repair
+COPY public.hall (hall_number, hall_type, hall_capacity, hall_status) FROM stdin;
+1	Standart	120	Open
+2	IMAX	250	Busy
+3	VIP	30	Cleaning
+4	Standart	100	Open
+5	VIP	25	Repair
 \.
 
 
@@ -766,6 +689,8 @@ COPY public.orders (order_id, client_id, order_date) FROM stdin;
 15	27	2026-05-31
 18	27	2026-05-31
 19	27	2026-05-31
+21	27	2026-09-20
+22	27	2026-09-20
 \.
 
 
@@ -1362,22 +1287,25 @@ COPY public.technican (technican_id, technican_fullname, technican_contacts, tec
 -- Data for Name: ticket; Type: TABLE DATA; Schema: public; Owner: app
 --
 
-COPY public.ticket (ticket_id, order_id, cashier_id, session_id, place_id, ticket_status, ticket_qrcode, ticket_price) FROM stdin;
-7	2	27	2	2	paid	22222                                                                                                                                                                                                                                                                                                                                                                                                                                                    	$300.00
-8	7	\N	2	3	booked	665cc80dd5b00fd2c95c                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
-9	8	\N	5	3	booked	706ae7beb969b1cd09ae                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
-10	8	\N	5	17	booked	086f8f1f4ccffea75366                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
-11	9	\N	4	12	booked	2ec1aee61588d80dddac                                                                                                                                                                                                                                                                                                                                                                                                                                     	$600.00
-12	10	\N	4	15	booked	10d2c13b96680152379c                                                                                                                                                                                                                                                                                                                                                                                                                                     	$600.00
-18	14	\N	2	9	booked	476244e6e99dbe26dc70                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
-19	14	\N	2	27	booked	0edfa585891b38e8f2ca                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
-20	15	\N	5	9	booked	acbf48d0f1c60555ebcc                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
-21	15	\N	5	27	booked	891c867e77a03dfa4ccd                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
-22	15	\N	5	21	booked	23896e6527d3a1f9bd34                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
-26	18	\N	2	4	booked	6214b231ef9a79d7c594                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
-27	19	\N	5	4	booked	72e2b11d7706ee25bd72                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
-28	19	\N	5	19	booked	2b69877aa455f1f8b26d                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
-29	19	\N	5	18	booked	87ba9179391fce76d4af                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
+COPY public.ticket (ticket_id, order_id, session_id, place_id, ticket_status, ticket_qrcode, ticket_price) FROM stdin;
+8	7	2	3	booked	665cc80dd5b00fd2c95c                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
+9	8	5	3	booked	706ae7beb969b1cd09ae                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
+10	8	5	17	booked	086f8f1f4ccffea75366                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
+11	9	4	12	booked	2ec1aee61588d80dddac                                                                                                                                                                                                                                                                                                                                                                                                                                     	$600.00
+12	10	4	15	booked	10d2c13b96680152379c                                                                                                                                                                                                                                                                                                                                                                                                                                     	$600.00
+18	14	2	9	booked	476244e6e99dbe26dc70                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
+19	14	2	27	booked	0edfa585891b38e8f2ca                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
+20	15	5	9	booked	acbf48d0f1c60555ebcc                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
+21	15	5	27	booked	891c867e77a03dfa4ccd                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
+22	15	5	21	booked	23896e6527d3a1f9bd34                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
+26	18	2	4	booked	6214b231ef9a79d7c594                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
+27	19	5	4	booked	72e2b11d7706ee25bd72                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
+28	19	5	19	booked	2b69877aa455f1f8b26d                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
+29	19	5	18	booked	87ba9179391fce76d4af                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
+31	21	8	451	booked	f20ef876bf23e2ccad3c                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
+32	21	8	452	booked	a2ef76958175bfed0d74                                                                                                                                                                                                                                                                                                                                                                                                                                     	$300.00
+33	22	4	396	booked	6cef8e9c2f32a8c07e15                                                                                                                                                                                                                                                                                                                                                                                                                                     	$600.00
+34	22	4	397	booked	0dc13e7d1c32bebec322                                                                                                                                                                                                                                                                                                                                                                                                                                     	$600.00
 \.
 
 
@@ -1386,13 +1314,6 @@ COPY public.ticket (ticket_id, order_id, cashier_id, session_id, place_id, ticke
 --
 
 SELECT pg_catalog.setval('public.administrator_administrator_id_seq', 106, true);
-
-
---
--- Name: cashier_cashier_id_seq; Type: SEQUENCE SET; Schema: public; Owner: app
---
-
-SELECT pg_catalog.setval('public.cashier_cashier_id_seq', 51, true);
 
 
 --
@@ -1420,7 +1341,7 @@ SELECT pg_catalog.setval('public.maintenance_task_task_id_seq', 5, true);
 -- Name: orders_order_id_seq; Type: SEQUENCE SET; Schema: public; Owner: app
 --
 
-SELECT pg_catalog.setval('public.orders_order_id_seq', 20, true);
+SELECT pg_catalog.setval('public.orders_order_id_seq', 22, true);
 
 
 --
@@ -1448,7 +1369,7 @@ SELECT pg_catalog.setval('public.technican_technican_id_seq', 26, true);
 -- Name: ticket_ticket_id_seq; Type: SEQUENCE SET; Schema: public; Owner: app
 --
 
-SELECT pg_catalog.setval('public.ticket_ticket_id_seq', 30, true);
+SELECT pg_catalog.setval('public.ticket_ticket_id_seq', 34, true);
 
 
 --
@@ -1481,14 +1402,6 @@ ALTER TABLE ONLY public.administrator
 
 ALTER TABLE ONLY public.bill
     ADD CONSTRAINT pk_bill PRIMARY KEY (bill_number);
-
-
---
--- Name: cashier pk_cashier; Type: CONSTRAINT; Schema: public; Owner: app
---
-
-ALTER TABLE ONLY public.cashier
-    ADD CONSTRAINT pk_cashier PRIMARY KEY (cashier_id);
 
 
 --
@@ -1589,13 +1502,6 @@ CREATE UNIQUE INDEX bill_pk ON public.bill USING btree (bill_number);
 --
 
 CREATE INDEX booked_fk ON public.ticket USING btree (place_id);
-
-
---
--- Name: cashier_pk; Type: INDEX; Schema: public; Owner: app
---
-
-CREATE UNIQUE INDEX cashier_pk ON public.cashier USING btree (cashier_id);
 
 
 --
@@ -1710,18 +1616,6 @@ CREATE UNIQUE INDEX place_hall_row_number_unique ON public.place USING btree (ha
 CREATE UNIQUE INDEX place_pk ON public.place USING btree (place_id);
 
 
---
--- Name: procces_fk; Type: INDEX; Schema: public; Owner: app
---
-
-CREATE INDEX procces_fk ON public.ticket USING btree (cashier_id);
-
-
---
--- Name: serv_fk; Type: INDEX; Schema: public; Owner: app
---
-
-CREATE INDEX serv_fk ON public.hall USING btree (technican_id);
 
 
 --
@@ -1782,12 +1676,6 @@ ALTER TABLE ONLY public.film
     ADD CONSTRAINT fk_film_delivers_filmdist FOREIGN KEY (company_name) REFERENCES public.filmdistributor(company_name) ON UPDATE CASCADE ON DELETE SET NULL;
 
 
---
--- Name: hall fk_hall_serv_technica; Type: FK CONSTRAINT; Schema: public; Owner: app
---
-
-ALTER TABLE ONLY public.hall
-    ADD CONSTRAINT fk_hall_serv_technica FOREIGN KEY (technican_id) REFERENCES public.technican(technican_id) ON UPDATE RESTRICT ON DELETE SET NULL;
 
 
 --
@@ -1855,14 +1743,6 @@ ALTER TABLE ONLY public.ticket
 
 
 --
--- Name: ticket fk_ticket_procces_cashier; Type: FK CONSTRAINT; Schema: public; Owner: app
---
-
-ALTER TABLE ONLY public.ticket
-    ADD CONSTRAINT fk_ticket_procces_cashier FOREIGN KEY (cashier_id) REFERENCES public.cashier(cashier_id) ON UPDATE RESTRICT ON DELETE SET NULL;
-
-
---
 -- Name: maintenance_task maintenance_task_hall_fk; Type: FK CONSTRAINT; Schema: public; Owner: app
 --
 
@@ -1882,5 +1762,5 @@ ALTER TABLE ONLY public.maintenance_task
 -- PostgreSQL database dump complete
 --
 
-\unrestrict hsxI3fyiuOMI03I4vco7UrfKfjgoOgPErUdgpfs3uDU9H5czIDcXMa9U9T6VmbX
+\unrestrict KidoVyXhe6ZIROQ1d77ocHggHeisjffDectxFn55JCrJb5BngArgWcADPAjn8i6
 

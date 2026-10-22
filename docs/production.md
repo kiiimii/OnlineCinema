@@ -28,8 +28,6 @@ For real production usage,
 you'll probably want to pick a plan in the "general purpose" section
 to fit your needs.
 
-![Deploying a Symfony app on DigitalOcean with Docker Compose](digitalocean-droplet.png)
-
 You can keep the defaults for other settings, or tweak them according to your needs.
 Don't forget to add your SSH key or create a password
 then press the "Finalize and create" button.
@@ -52,10 +50,6 @@ to the IP address of your server:
 ```dns
 your-domain-name.example.com.  IN  A     207.154.233.113
 ```
-
-Example with the DigitalOcean Domains service ("Networking" > "Domains"):
-
-![Configuring DNS on DigitalOcean](digitalocean-dns.png)
 
 > [!NOTE]
 >

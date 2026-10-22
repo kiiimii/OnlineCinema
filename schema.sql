@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict MRIzHn5QLAdIchf1RyuynRSP5eD0o9ys5MMVReFycIoaVRvPYZFzNdt1nBcMwLS
+\restrict 5utiVduYyTnfLgQatmaGpHf5LOsHP07yQAc01u3KtJvOEmGhrFkqjD9vCHI1gev
 
 -- Dumped from database version 17.10
 -- Dumped by pg_dump version 17.10
@@ -168,41 +168,6 @@ CREATE TABLE public.bill (
 ALTER TABLE public.bill OWNER TO app;
 
 --
--- Name: cashier; Type: TABLE; Schema: public; Owner: app
---
-
-CREATE TABLE public.cashier (
-    cashier_fullname character varying(30) NOT NULL,
-    cashier_contacts character varying(20),
-    cashier_id integer NOT NULL
-);
-
-
-ALTER TABLE public.cashier OWNER TO app;
-
---
--- Name: cashier_cashier_id_seq; Type: SEQUENCE; Schema: public; Owner: app
---
-
-CREATE SEQUENCE public.cashier_cashier_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
-ALTER SEQUENCE public.cashier_cashier_id_seq OWNER TO app;
-
---
--- Name: cashier_cashier_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: app
---
-
-ALTER SEQUENCE public.cashier_cashier_id_seq OWNED BY public.cashier.cashier_id;
-
-
---
 -- Name: client; Type: TABLE; Schema: public; Owner: app
 --
 
@@ -296,7 +261,6 @@ ALTER TABLE public.filmdistributor OWNER TO app;
 
 CREATE TABLE public.hall (
     hall_number integer NOT NULL,
-    technican_id integer,
     hall_type character varying(15) NOT NULL,
     hall_capacity integer NOT NULL,
     hall_status character varying(10) NOT NULL
@@ -494,7 +458,6 @@ ALTER SEQUENCE public.technican_technican_id_seq OWNED BY public.technican.techn
 CREATE TABLE public.ticket (
     ticket_id integer NOT NULL,
     order_id integer,
-    cashier_id integer,
     session_id integer NOT NULL,
     place_id integer,
     ticket_status character varying(10) NOT NULL,
@@ -532,13 +495,6 @@ ALTER SEQUENCE public.ticket_ticket_id_seq OWNED BY public.ticket.ticket_id;
 --
 
 ALTER TABLE ONLY public.administrator ALTER COLUMN administrator_id SET DEFAULT nextval('public.administrator_administrator_id_seq'::regclass);
-
-
---
--- Name: cashier cashier_id; Type: DEFAULT; Schema: public; Owner: app
---
-
-ALTER TABLE ONLY public.cashier ALTER COLUMN cashier_id SET DEFAULT nextval('public.cashier_cashier_id_seq'::regclass);
 
 
 --
@@ -620,14 +576,6 @@ ALTER TABLE ONLY public.administrator
 
 ALTER TABLE ONLY public.bill
     ADD CONSTRAINT pk_bill PRIMARY KEY (bill_number);
-
-
---
--- Name: cashier pk_cashier; Type: CONSTRAINT; Schema: public; Owner: app
---
-
-ALTER TABLE ONLY public.cashier
-    ADD CONSTRAINT pk_cashier PRIMARY KEY (cashier_id);
 
 
 --
@@ -728,13 +676,6 @@ CREATE UNIQUE INDEX bill_pk ON public.bill USING btree (bill_number);
 --
 
 CREATE INDEX booked_fk ON public.ticket USING btree (place_id);
-
-
---
--- Name: cashier_pk; Type: INDEX; Schema: public; Owner: app
---
-
-CREATE UNIQUE INDEX cashier_pk ON public.cashier USING btree (cashier_id);
 
 
 --
@@ -849,18 +790,6 @@ CREATE UNIQUE INDEX place_hall_row_number_unique ON public.place USING btree (ha
 CREATE UNIQUE INDEX place_pk ON public.place USING btree (place_id);
 
 
---
--- Name: procces_fk; Type: INDEX; Schema: public; Owner: app
---
-
-CREATE INDEX procces_fk ON public.ticket USING btree (cashier_id);
-
-
---
--- Name: serv_fk; Type: INDEX; Schema: public; Owner: app
---
-
-CREATE INDEX serv_fk ON public.hall USING btree (technican_id);
 
 
 --
@@ -921,12 +850,6 @@ ALTER TABLE ONLY public.film
     ADD CONSTRAINT fk_film_delivers_filmdist FOREIGN KEY (company_name) REFERENCES public.filmdistributor(company_name) ON UPDATE CASCADE ON DELETE SET NULL;
 
 
---
--- Name: hall fk_hall_serv_technica; Type: FK CONSTRAINT; Schema: public; Owner: app
---
-
-ALTER TABLE ONLY public.hall
-    ADD CONSTRAINT fk_hall_serv_technica FOREIGN KEY (technican_id) REFERENCES public.technican(technican_id) ON UPDATE RESTRICT ON DELETE SET NULL;
 
 
 --
@@ -994,14 +917,6 @@ ALTER TABLE ONLY public.ticket
 
 
 --
--- Name: ticket fk_ticket_procces_cashier; Type: FK CONSTRAINT; Schema: public; Owner: app
---
-
-ALTER TABLE ONLY public.ticket
-    ADD CONSTRAINT fk_ticket_procces_cashier FOREIGN KEY (cashier_id) REFERENCES public.cashier(cashier_id) ON UPDATE RESTRICT ON DELETE SET NULL;
-
-
---
 -- Name: maintenance_task maintenance_task_hall_fk; Type: FK CONSTRAINT; Schema: public; Owner: app
 --
 
@@ -1021,5 +936,5 @@ ALTER TABLE ONLY public.maintenance_task
 -- PostgreSQL database dump complete
 --
 
-\unrestrict MRIzHn5QLAdIchf1RyuynRSP5eD0o9ys5MMVReFycIoaVRvPYZFzNdt1nBcMwLS
+\unrestrict 5utiVduYyTnfLgQatmaGpHf5LOsHP07yQAc01u3KtJvOEmGhrFkqjD9vCHI1gev
 
